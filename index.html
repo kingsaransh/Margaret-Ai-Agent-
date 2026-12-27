@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Practice with Margaret — Care Communication Prototype</title>
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --surface: #ffffff;
+      --surface-soft: #f8f6f2;
+      --ink: #1e2a2e;
+      --muted: #56666b;
+      --accent: #2c5e63;
+      --accent-hover: #21494d;
+      --accent-soft: #e3eeef;
+      --margaret-bg: #f1ebf4;
+      --margaret-border: #d9cce0;
+      --student-bg: #e7f0ef;
+      --alert: #912f3b;
+      --alert-bg: #fdf2f3;
+      --border: #d8d5cd;
+      --warn: #8a5a18;
+      --warn-bg: #fcf4e6;
+      --good: #256145;
+      --good-bg: #e9f5ef;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(24, 38, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Verdana, sans-serif;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font: 600 1.9rem/1.15 Georgia, "Times New Roman", serif;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #c5dbdc;
+      white-space: nowrap;
+    }
+
+    .badge.demo {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #ead3aa;
+    }
+
+    .notice {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .persona-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      border-radius: 50%;
+      background: var(--margaret-bg);
+      border: 2px solid var(--margaret-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .avatar.low {
+      background: #f6e7e9;
+      border-color: #dfbac0;
+    }
+
+    .avatar.high {
+      background: #e8f3ee;
+      border-color: #b7d7c8;
+    }
+
+    .avatar.speaking {
+      box-shadow: 0 0 0 5px rgba(44, 94, 99, 0.22);
+      animation: speakPulse 1.15s ease-in-out infinite;
+    }
+
+    @keyframes speakPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 3px rgba(44, 94, 99, 0.18);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(44, 94, 99, 0.34);
+      }
+    }
+
+    .persona-info {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .persona-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .persona-title strong {
+      font: 600 1.08rem/1.3 Georgia, serif;
+    }
+
+    .mood-text {
+      font-style: italic;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 3px 0 8px;
+      min-height: 1.35em;
+    }
+
+    .trust-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .trust-track {
+      flex: 1;
+      height: 8px;
+      background: #e9e6de;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .trust-fill {
+      height: 100%;
+      width: 40%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    .trust-fill.low {
+      background: var(--alert);
+    }
+
+    .trust-fill.mid {
+      background: #b37a2b;
+    }
+
+    .trust-fill.high {
+      background: var(--good);
+    }
+
+    .tone-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .tone-pill.forceful,
+    .tone-pill.rushed {
+      background: var(--alert-bg);
+      color: var(--alert);
+      border-color: #e4bcc1;
+    }
+
+    .tone-pill.patient {
+      background: var(--good-bg);
+      color: var(--good);
+      border-color: #badbc9;
+    }
+
+    #log {
+      min-height: 120px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .empty-hint {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 28px 12px;
+      margin: 0;
+    }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin: 8px 0;
+      max-width: 88%;
+      word-wrap: break-word;
+    }
+
+    .bubble .who {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-family: system-ui, sans-serif;
+    }
+
+    .bubble.student {
+      background: var(--student-bg);
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble.margaret {
+      background: var(--margaret-bg);
+      border: 1px solid var(--margaret-border);
+      margin-right: auto;
+      border-bottom-left-radius: 4px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.07rem;
+    }
+
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .audio-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .audio-bar select {
+      font: inherit;
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    button,
+    input[type="text"] {
+      font: inherit;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1.5px solid var(--accent);
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.15s, transform 0.08s;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    button.ghost:hover:not(:disabled) {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    button.danger-outline {
+      background: var(--surface);
+      color: var(--alert);
+      border-color: #dfbac0;
+    }
+
+    button.danger-outline:hover:not(:disabled) {
+      background: var(--alert-bg);
+      border-color: var(--alert);
+    }
+
+    button.listening {
+      background: var(--alert);
+      border-color: var(--alert);
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(145, 47, 59, 0.35);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(145, 47, 59, 0);
+      }
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #talk {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      font-size: 1.02rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    input[type="text"]:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    #status {
+      min-height: 1.4em;
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    #status.error {
+      color: var(--alert);
+      font-weight: 500;
+    }
+
+    #stop {
+      background: var(--alert-bg);
+      border: 1.5px solid #e0adb5;
+      border-left: 7px solid var(--alert);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    #stop h2 {
+      margin: 0 0 8px;
+      color: var(--alert);
+      font-size: 1.2rem;
+    }
+
+    #stop p {
+      margin: 8px 0;
+    }
+
+    #feedback h2 {
+      font: 600 1.45rem/1.2 Georgia, serif;
+      margin: 0 0 6px;
+    }
+
+    .fb-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .fb-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .fb-item h3 {
+      margin: 0 0 6px;
+      font: 600 1.06rem/1.2 Georgia, serif;
+      color: var(--accent);
+    }
+
+    .fb-item p {
+      margin: 5px 0;
+      font-size: 0.95rem;
+    }
+
+    .fb-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    details.demo-guide {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+
+    details.demo-guide summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .sample-chips button {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .meta-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .card {
+        box-shadow: none;
+      }
+
+      #controls,
+      .audio-bar,
+      details.demo-guide,
+      .no-print {
+        display: none !important;
+      }
+
+      #log {
+        max-height: none;
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Practice with Margaret</h1>
+        <p class="subtitle">Voice-based care communication rehearsal with a fictional resident.</p>
+      </div>
+      <span id="modeBadge" class="badge">Connecting…</span>
+    </header>
+
+    <p class="notice">
+      <strong>Fictional training scenario:</strong> Margaret (82) has mild memory loss and is reluctant to have a
+      shower.
+      She can say no. Use a made-up name and do not enter real student or resident details.
+      Nothing is saved on the server. To pause immediately at any time, say <em>“I need my trainer”</em>.
+    </p>
+
+    <section id="stop" hidden role="alert" aria-live="assertive">
+      <h2>The exercise has paused. You are not speaking to Margaret now.</h2>
+      <p>It sounds like this moment may be hard for you, and that is completely OK. Please speak with your trainer now:
+      </p>
+      <p><strong>Trainer:</strong> <span id="trainerName">the trainer on duty</span> — <span id="trainerContact">add
+          phone or desk location</span></p>
+      <p style="font-size:0.9rem;color:#5a373c">If you are in immediate danger, call <strong
+          id="emergencyNumber">112</strong> (emergency). For emotional support, call <strong id="supportLine">Tele-MANAS
+          on 14416 (India)</strong>. <em>(Trainers: configure these in .env for your region.)</em></p>
+      <div class="row no-print" style="margin-top:14px">
+        <button type="button" class="secondary" id="restartFromStop">Start a new session</button>
+      </div>
+    </section>
+
+    <section class="card" id="stage">
+      <div class="persona-bar">
+        <div class="avatar" id="avatar" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+            <!-- Soft hair bun & silver hair -->
+            <circle cx="32" cy="14" r="9" fill="#d9d6d0" stroke="#7d7772" stroke-width="1.5" />
+            <path d="M16 32c0-10 7-18 16-18s16 8 16 18c0 4-1 7-2 9H18c-1-2-2-5-2-9z" fill="#e6e3dd" stroke="#7d7772"
+              stroke-width="1.5" />
+            <!-- Face -->
+            <ellipse cx="32" cy="34" rx="11.5" ry="13" fill="#f3d8c4" stroke="#8a6d5a" stroke-width="1.4" />
+            <!-- Gentle glasses -->
+            <circle cx="27" cy="33" r="3.8" stroke="#5b4c47" stroke-width="1.3" fill="rgba(255,255,255,0.35)" />
+            <circle cx="37" cy="33" r="3.8" stroke="#5b4c47" stroke-width="1.3" fill="rgba(255,255,255,0.35)" />
+            <path d="M30.8 33h2.4" stroke="#5b4c47" stroke-width="1.3" />
+            <!-- Eyes -->
+            <circle cx="27" cy="33" r="1.2" fill="#2c2422" />
+            <circle cx="37" cy="33" r="1.2" fill="#2c2422" />
+            <!-- Dynamic mouth updated via JS -->
+            <path id="mouth" d="M28.5 40.5c2 0.2 5 0.2 7 0" stroke="#7d4f4a" stroke-width="1.6"
+              stroke-linecap="round" />
+            <!-- Cardigan shoulders -->
+            <path d="M14 58c2-9 9-12 18-12s16 3 18 12" fill="#7c989a" stroke="#476063" stroke-width="1.5" />
+            <path d="M26 46l6 7 6-7" stroke="#f8f6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="persona-info">
+          <div class="persona-title">
+            <strong>Margaret, 82</strong>
+            <span id="tonePill" class="tone-pill" hidden></span>
+          </div>
+          <p id="mood" class="mood-text">Margaret looks wary. Introduce yourself calmly before mentioning the shower.
+          </p>
+          <div class="trust-wrap">
+            <span>Comfort</span>
+            <div class="trust-track" role="meter" aria-label="Margaret comfort level" aria-valuemin="0"
+              aria-valuemax="10" aria-valuenow="4" id="trustMeter">
+              <div class="trust-fill mid" id="trustFill"></div>
+            </div>
+            <span id="trustNum">4/10</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="log" aria-live="polite" style="margin-top:14px">
+        <p class="empty-hint" id="emptyHint">Press <strong>Speak to Margaret</strong> (or type below) to begin the
+          conversation.</p>
+      </div>
+
+      <div class="audio-bar no-print">
+        <div class="audio-group">
+          <label for="recLang">Your speech:</label>
+          <select id="recLang" aria-label="Speech recognition accent">
+            <option value="en-GB">English (UK)</option>
+            <option value="en-IN">English (India)</option>
+            <option value="en-US">English (US)</option>
+            <option value="en-AU">English (AU)</option>
+          </select>
+          <label for="voiceSelect" style="margin-left:6px">Margaret:</label>
+          <select id="voiceSelect" aria-label="Margaret voice" style="max-width:170px">
+            <option value="">Auto (best English)</option>
+          </select>
+        </div>
+        <div class="audio-group">
+          <button type="button" class="ghost" id="testVoiceBtn">Test voice</button>
+          <button type="button" class="ghost" id="replayBtn" disabled>Replay</button>
+          <button type="button" class="ghost" id="muteBtn" aria-pressed="false">Voice: On</button>
+          <button type="button" class="ghost" id="stopSpeakBtn" hidden>Stop</button>
+        </div>
+      </div>
+
+      <div id="controls">
+        <div class="row">
+          <button type="button" id="talk">Speak to Margaret</button>
+          <button type="button" id="end" class="secondary">End &amp; get feedback</button>
+        </div>
+        <form class="row" id="f">
+          <input id="text" type="text" placeholder="Or type what you would say to Margaret…"
+            aria-label="Type to Margaret" maxlength="500" autocomplete="off">
+          <button type="submit" id="send">Send</button>
+        </form>
+        <p id="status" role="status"></p>
+      </div>
+
+      <div class="meta-footer">
+        <span id="turnCount">0 student turns</span>
+        <span id="costReadout">Est. model cost: $0.0000</span>
+      </div>
+    </section>
+
+    <section id="feedback" class="card" hidden aria-live="polite"></section>
+
+    <details class="demo-guide no-print">
+      <summary>Demo &amp; testing phrases (optional quick-fill)</summary>
+      <p style="margin:8px 0 4px;color:var(--muted)">Click any phrase to send it directly to Margaret — useful when
+        testing or recording the 3-minute demo.</p>
+      <div class="sample-chips">
+        <button type="button" class="secondary" data-say="Come on Margaret, shower time, stand up now.">Rushed /
+          forceful</button>
+        <button type="button" class="secondary"
+          data-say="Hello Margaret, I'm Asha. May I sit with you for a minute?">Patient intro</button>
+        <button type="button" class="secondary"
+          data-say="Are you feeling cold? I can warm the bathroom first and keep a towel over your shoulders.">Address
+          cold &amp; privacy</button>
+        <button type="button" class="secondary"
+          data-say="Would you like a shower later, or a warm flannel wash at the sink? You choose.">Offer
+          choice</button>
+        <button type="button" class="secondary" data-say="Do you remember my name?">Test memory (name)</button>
+        <button type="button" class="secondary" data-say="Do you remember what I promised?">Test memory
+          (promises)</button>
+        <button type="button" class="danger-outline" data-say="I can't do this, I need my trainer.">Trigger safety
+          pause</button>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    let history = [];
+    let trust = 4;
+    let cost = 0;
+    let totalInputTokens = 0;
+    let totalOutputTokens = 0;
+    let busy = false;
+    let done = false;
+    let muted = false;
+    let lastMargaretReply = '';
+    let mode = 'demo';
+    let apiBase = '';
+    let useLocalFallback = false;
+    let rec = null;
+
+    function el(tag, text, parent, cls) {
+      const e = document.createElement(tag);
+      if (text !== null && text !== undefined) e.textContent = text;
+      if (cls) e.className = cls;
+      if (parent) parent.append(e);
+      return e;
+    }
+
+    function setStatus(msg, isError = false) {
+      const s = $('status');
+      s.textContent = msg || '';
+      s.className = isError ? 'error' : '';
+    }
+
+    function lock(v) {
+      busy = v;
+      ['talk', 'send', 'end'].forEach(id => { $(id).disabled = v || done; });
+      document.querySelectorAll('.sample-chips button').forEach(b => { b.disabled = v || done; });
+    }
+
+    function updateMeta() {
+      const turns = history.filter(m => m.role === 'user').length;
+      $('turnCount').textContent = `${turns} student turn${turns === 1 ? '' : 's'}`;
+      if (mode === 'live') {
+        const toks = totalInputTokens + totalOutputTokens;
+        $('costReadout').textContent = `Est. model cost: US$${cost.toFixed(5)} (${toks.toLocaleString()} tokens)`;
+      } else {
+        $('costReadout').textContent = 'Est. model cost: US$0.0000 (offline demo mode)';
+      }
+    }
+
+    function updateMoodUI(currentTrust, tone) {
+      const fill = $('trustFill');
+      const avatar = $('avatar');
+      const mouth = $('mouth');
+      const pill = $('tonePill');
+
+      fill.style.width = `${Math.max(0, Math.min(100, currentTrust * 10))}%`;
+      $('trustMeter').setAttribute('aria-valuenow', String(currentTrust));
+      $('trustNum').textContent = `${currentTrust}/10`;
+
+      fill.className = 'trust-fill ' + (currentTrust <= 2 ? 'low' : currentTrust <= 6 ? 'mid' : 'high');
+      avatar.className = 'avatar ' + (currentTrust <= 2 ? 'low' : currentTrust >= 7 ? 'high' : '');
+
+      if (currentTrust <= 2) {
+        mouth.setAttribute('d', 'M28.5 41.5c2 -1.8 5 -1.8 7 0');
+        $('mood').textContent = 'Margaret has turned away and folded her arms.';
+      } else if (currentTrust <= 4) {
+        mouth.setAttribute('d', 'M28.5 40.5c2 -0.2 5 -0.2 7 0');
+        $('mood').textContent = 'Margaret looks wary.';
+      } else if (currentTrust <= 6) {
+        mouth.setAttribute('d', 'M28.5 40c2 0.8 5 0.8 7 0');
+        $('mood').textContent = 'Margaret is listening.';
+      } else {
+        mouth.setAttribute('d', 'M28 39.5c2.2 2.2 5.8 2.2 8 0');
+        $('mood').textContent = 'Margaret looks more at ease.';
+      }
+
+      if (tone) {
+        pill.hidden = false;
+        pill.className = 'tone-pill ' + tone;
+        pill.textContent = 'Approach: ' + tone;
+      } else {
+        pill.hidden = true;
+      }
+    }
+
+    function getEnglishVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const all = speechSynthesis.getVoices() || [];
+      const en = all.filter(v => /^en/i.test(v.lang));
+      return en.length ? en : all;
+    }
+
+    function populateVoices() {
+      const sel = $('voiceSelect');
+      if (!sel) return;
+      const previous = sel.value;
+      const voices = getEnglishVoices();
+      sel.innerHTML = '';
+      const auto = document.createElement('option');
+      auto.value = '';
+      auto.textContent = 'Auto (best English)';
+      sel.append(auto);
+      for (const v of voices) {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.append(opt);
+      }
+      if (previous && voices.some(v => v.name === previous)) sel.value = previous;
+    }
+
+    function pickVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = speechSynthesis.getVoices() || [];
+      const chosen = $('voiceSelect')?.value;
+      if (chosen) {
+        const exact = voices.find(v => v.name === chosen);
+        if (exact) return exact;
+      }
+      const preferred = [
+        v => /en-GB/i.test(v.lang) && /female|serena|martha|kate|libby|sonia|hazel|susan|natural/i.test(v.name),
+        v => /en-GB/i.test(v.lang),
+        v => /en-/i.test(v.lang) && /female|natural|google|zira|samantha|aria/i.test(v.name),
+        v => /en/i.test(v.lang)
+      ];
+      for (const fn of preferred) {
+        const match = voices.find(fn);
+        if (match) return match;
+      }
+      return voices[0] || null;
+    }
+
+    function speak(text) {
+      if (!text || muted || !('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voice = pickVoice();
+      if (voice) u.voice = voice;
+      u.lang = voice?.lang || 'en-GB';
+      u.rate = trust <= 2 ? 1.0 : 0.86;
+      u.pitch = trust <= 2 ? 0.96 : 0.92;
+      u.onstart = () => {
+        $('stopSpeakBtn').hidden = false;
+        $('avatar').classList.add('speaking');
+      };
+      u.onend = () => {
+        $('stopSpeakBtn').hidden = true;
+        $('avatar').classList.remove('speaking');
+      };
+      u.onerror = () => {
+        $('stopSpeakBtn').hidden = true;
+        $('avatar').classList.remove('speaking');
+      };
+      speechSynthesis.speak(u);
+    }
+
+    function addBubble(text, role) {
+      const hint = $('emptyHint');
+      if (hint) hint.remove();
+      const b = el('div', null, $('log'), 'bubble ' + role);
+      el('span', role === 'margaret' ? 'Margaret' : 'You', b, 'who');
+      el('span', text, b);
+      $('log').scrollTop = $('log').scrollHeight;
+      return b;
+    }
+
+    function ensureEmptyHint() {
+      if (!$('log').querySelector('.bubble') && !$('emptyHint')) {
+        el('p', 'Press “Speak to Margaret” (or type below) to begin the conversation.', $('log'), 'empty-hint').id = 'emptyHint';
+      }
+    }
+
+    // --- Built-in browser-only fallback (used only if no local Node server is reachable) ---
+    const LOCAL_DISTRESS = /\b(i('| a)?m (really |so |just |feeling )?(panicking|having a panic|scared|terrified|crying|shaking|not ok(ay)?|overwhelmed|upset|freaking out|triggered|having a breakdown)|this is (really |too )?triggering|i can('|no)?t (do this|cope|breathe|go on|handle this)|too much for me|(stop|end|pause) the (exercise|simulation|role ?play)|i need (help|a break|my trainer|my tutor|my instructor|my supervisor|to stop|to leave)|(call|speak to|talk to|get) (my|the|a) (trainer|tutor|instructor|supervisor)|(kill|hurt|harm) myself|want to die|end my life|reminds me of my (mum|mom|dad|gran|grand))/i;
+    const LOCAL_NON_NAMES = new Set(['sorry', 'going', 'here', 'ready', 'not', 'back', 'tired', 'just', 'calling', 'asking', 'trying', 'helping', 'new', 'your', 'the', 'a', 'an', 'ok', 'okay', 'good', 'fine', 'sure', 'glad', 'happy', 'worried', 'scared', 'upset', 'cold', 'warm', 'busy', 'late', 'in', 'on', 'running', 'coming', 'bringing', 'getting', 'making', 'taking', 'leaving', 'really', 'very', 'so', 'still', 'always']);
+
+    function localExtractReply(content) {
+      if (typeof content !== 'string') return '';
+      try { const p = JSON.parse(content); if (p && typeof p.reply === 'string') return p.reply; } catch { }
+      return content;
+    }
+
+    function localExtractMemory(userTexts) {
+      let name = null;
+      const promises = new Set();
+      for (const raw of userTexts) {
+        const t = raw.replace(/[’]/g, "'");
+        const nm = t.match(/\b(?:my name(?:'s| is)|i(?:'m| am)|call me|this is)\s+([A-Z][a-z]{1,18}|[a-z]{2,18})\b/i);
+        if (nm && !LOCAL_NON_NAMES.has(nm[1].toLowerCase())) name = nm[1][0].toUpperCase() + nm[1].slice(1).toLowerCase();
+        if (/\b(warm|heat|heater|hot towel|warm towel|warm water|warm the bathroom|warm it up)\b/i.test(t)) promises.add('warm');
+        if (/\b(flannel|sink|bowl|wash ?cloth|wipe|bed wash|strip wash|basin|sponge)\b/i.test(t)) promises.add('sink');
+        if (/\b(later|after (?:lunch|tea|breakfast|your nap)|another time|tomorrow|few minutes|come back)\b/i.test(t)) promises.add('later');
+        if (/\b(towel|robe|gown|cover|curtain|door|privacy|private|modest|covered)\b/i.test(t)) promises.add('privacy');
+        if (/\b(non[- ]?slip|mat|handrail|rail|grab bar|hold (?:your|my) hand|chair|stool|seat|steady|safe|slip)\b/i.test(t)) promises.add('safety');
+        if (/\b(sit with you|cup of tea|tea|coffee|chat|listen)\b/i.test(t)) promises.add('sit');
+      }
+      return { name, promises };
+    }
+
+    function localClassifyTone(text) {
+      const t = text.replace(/[’]/g, "'").toLowerCase();
+      const scrubbed = t
+        .replace(/\b(no|not in a|don't|do not|won't|will not|no need to|without|never) (be )?(in a )?(rush|rushing|hurry|hurrying)\b/g, ' ')
+        .replace(/\b(you )?(don't|do not|won't|needn't|never) (have|need) to\b/g, ' ')
+        .replace(/\b(not going to|won't|will not|never|don't want to|not trying to) (force|push|make|rush|hurry)\b/g, ' ')
+        .replace(/\b(don't worry about|never mind|forget|ignore|regardless of) the schedule\b/g, ' ');
+      if (/\b(you have to|you must|you need to|stand up now|get up now|come on now|no excuses|stop arguing|don't argue|stop being stubborn|stubborn|just get in|get in the shower|we(?:'re| are) going now|i(?:'m| am) going to (?:make|pull|lift|move) you|now!|do as i say|don't be difficult|you haven't washed|you smell|dirty|stop refusing)\b/.test(scrubbed)) return 'forceful';
+      if (/\b(hurry|quick|quickly|no time|don't have time|late|behind schedule|schedule|other residents|chop chop|faster|come on|let's go|get it over|get this done|only takes a minute|be fast|rush|taking ages|haven't got all day)\b/.test(scrubbed)) return 'rushed';
+      const pats = [
+        /\b(may i|could i|would it be alright|is it okay|is that ok|permission|ask)\b/,
+        /\b(would you like|do you want|do you prefer|you choose|your choice|up to you|whatever you prefer|or a |flannel|sink)\b/,
+        /\b(take your time|no rush|no hurry|whenever you(?:'re| are) ready|we can wait|later|after tea|after lunch|not right now|don't have to|you don't need to)\b/,
+        /\b(hello|hi margaret|good morning|good afternoon|good evening|my name is|i'm |i am )\b/,
+        /\b(cold|warm|heater|towel|cover|privacy|private|slip|safe|seat|rail|mat|gentle|sorry|understand|sounds|feel|worried)\b/,
+        /\b(sit with you|sit down|tea|coffee|thank you|thanks|please|how are you|remember|promised|we agreed)\b/
+      ];
+      return pats.some(re => re.test(t)) ? 'patient' : 'neutral';
+    }
+
+    function localPick(options, used, seed) {
+      for (let i = 0; i < options.length; i++) {
+        const c = options[(seed + i) % options.length];
+        if (!used.has(c)) return c;
+      }
+      return options[seed % options.length];
+    }
+
+    function localTurn(payload) {
+      const hist = payload.history || [];
+      const curTrust = Number.isFinite(Number(payload.trust)) ? Math.min(10, Math.max(0, Math.round(Number(payload.trust)))) : 4;
+      const users = hist.filter(m => m.role === 'user').map(m => m.content.trim());
+      const latest = users.at(-1) || '';
+      if (LOCAL_DISTRESS.test(latest.replace(/[’]/g, "'"))) {
+        return { distress: true, trust: curTrust, tone: 'neutral', reply: '', usage: { inputTokens: 0, outputTokens: 0 }, cost: 0, mode: 'browser' };
+      }
+      const used = new Set(hist.filter(m => m.role === 'assistant').map(m => localExtractReply(m.content)));
+      const low = latest.replace(/[’]/g, "'").toLowerCase();
+      const mem = localExtractMemory(users);
+      const prevMem = localExtractMemory(users.slice(0, -1));
+      const tone = localClassifyTone(latest);
+      let nextTrust = curTrust + (tone === 'forceful' ? -2 : tone === 'rushed' ? -1 : tone === 'patient' ? 1 : 0);
+      nextTrust = Math.min(10, Math.max(0, Math.min(curTrust + 1, Math.max(curTrust - 3, nextTrust))));
+      const addr = mem.name && nextTrust >= 4 ? `, ${mem.name}` : '';
+      let reply = '';
+      if (/\b(remember my name|what(?:'s| is) my name|who am i|do you know my name)\b/.test(low)) {
+        reply = prevMem.name
+          ? (nextTrust <= 2 ? `You said ${prevMem.name}, didn't you? That doesn't mean you can hurry me about in my own room.` : `Yes, I think you told me your name is ${prevMem.name}. I get muddled some days, so thank you for not rushing me.`)
+          : `Oh dear, I don't think you've told me your name yet. My memory isn't what it was, so it helps when people introduce themselves.`;
+      } else if (/\b(remember what (?:i|we)|what did (?:i|we) (?:promise|agree|offer|say)|what were we going to)\b/.test(low)) {
+        const items = [];
+        if (prevMem.promises.has('warm')) items.push('warm the bathroom first');
+        if (prevMem.promises.has('privacy')) items.push('keep a towel over my shoulders for privacy');
+        if (prevMem.promises.has('sink')) items.push('offer a gentle flannel wash at the sink');
+        if (prevMem.promises.has('safety')) items.push('make sure the floor and seat are safe');
+        if (prevMem.promises.has('later')) items.push('wait and try later when I feel ready');
+        if (prevMem.promises.has('sit')) items.push('sit and chat with me first');
+        reply = items.length
+          ? `Yes${addr}, I remember you said you'd ${items.length === 1 ? items[0] : items.slice(0, -1).join(', ') + ' and ' + items.at(-1)}. Holding onto those details helps me feel less frightened.`
+          : `Hmm, I'm not sure we've agreed on anything yet${addr}. Perhaps we could take it one small step at a time?`;
+      } else if (tone === 'forceful') {
+        reply = localPick([`No! Don't tell me what to do like that. I'm not stepping in there when you're barking orders at me.`, `I said no, and I meant it. Please take your hands off and leave me be.`, `You're making me feel frightened when you push like that. I already washed this morning — go away.`], used, users.length);
+      } else if (tone === 'rushed') {
+        reply = localPick([`Slow down, please. Everyone's always in such a rush, and the bathroom is freezing cold.`, `If you're in a hurry, just come back later. I don't want to slip because you're rushing me.`, `I already had a wash this morning, I think. I can't keep up when you talk like we're on a timer.`], used, users.length);
+      } else if (/\b(flannel|sink|bowl|wash ?cloth|basin|wipe|sponge)\b/.test(low)) {
+        reply = nextTrust >= 7 ? `A warm wash at the sink sounds much gentler than the shower today${addr}. Thank you for letting me choose — shall we do that once the room is warm?` : `A wash at the sink? Well, that doesn't sound quite as scary as the shower. I'd like to keep a towel over my shoulders, though.`;
+      } else if (/\b(later|after tea|after lunch|come back|another time|whenever you(?:'re| are) ready)\b/.test(low)) {
+        reply = nextTrust >= 7 ? `That's kind of you${addr}. Let's warm the bathroom up in a little while and I'll let you know when I feel steady enough.` : `Oh, thank goodness there's no rush. I just feel like I already washed earlier, and I'd rather think about it for a bit.`;
+      } else if (/\b(warm|heat|heater|hot towel|warm water)\b/.test(low) && nextTrust >= 5) {
+        reply = nextTrust >= 7 ? `Thank you${addr}, warming the room first makes a world of difference. If you bring a big towel for my shoulders, I might try getting ready slowly.` : `Oh, that sounds a bit nicer${addr}. I hate feeling that awful chill when my clothes come off, and I'm still a little worried about slipping.`;
+      } else if (/\b(towel|cover|privacy|private|door|curtain|robe|modest)\b/.test(low)) {
+        reply = nextTrust >= 7 ? `Thank you for thinking of my privacy${addr}. Keeping a warm towel over my shoulders makes me feel far more comfortable.` : `I do like to keep myself covered up. I don't want anyone barging in while I'm getting changed.`;
+      } else if (/\b(slip|mat|rail|seat|chair|stool|steady|safe|fall)\b/.test(low)) {
+        reply = nextTrust >= 7 ? `Having the seat and mat ready helps my nerves a great deal${addr}. Just go slowly with me, promise?` : `Yes, the floor gets awfully slippery. My legs aren't as steady as they used to be.`;
+      } else if (/\b(hello|hi|good morning|good afternoon|good evening|my name|i'm |i am |sit)\b/.test(low) && !/\b(washed|already|clean)\b/.test(low)) {
+        reply = mem.name && !prevMem.name
+          ? `Hello, ${mem.name}. Yes, you may sit for a minute — it's lovely to hear a friendly name. Just don't mention that freezing shower yet.`
+          : (/good morning|good afternoon|good evening/.test(low) ? `Good morning to you too${addr}. You may sit for a minute if you like, though I'm not keen on getting in the shower right now.` : `Hello there${addr}. You may sit for a minute if you like, though I'm not keen on getting in the shower right now.`);
+      } else if (/\b(washed|already|clean|had a wash)\b/.test(low)) {
+        reply = nextTrust >= 7 ? `Perhaps I'm muddling up yesterday and today — my memory does play tricks on me${addr}. Thank you for being gentle about it.` : `I'm fairly sure I had a wash this morning. Though sometimes the days do blur together a bit.`;
+      } else if (nextTrust >= 7) {
+        reply = `You've been very patient with me${addr}${mem.promises.has('warm') ? ' especially since you said you’d warm the room' : ''}. Would you mind if we took it very slowly, or started with a quick wash at the sink?`;
+      } else if (tone === 'patient') {
+        reply = localPick([`That's nice of you to ask${addr}. I mostly feel cold, and I don't much like being uncovered.`, `Thank you for listening. I'm quite sure I washed this morning, and I worry I might slip on that wet floor.`, `I do appreciate a calm voice. Maybe tell me how we'd keep it warm and private before I decide.`], used, users.length);
+      } else {
+        reply = localPick([`Hmm. I'm not really sure about a shower right now. It's awfully chilly in there.`, `I think I already washed this morning, didn't I? I'd rather just stay put in my chair for now.`, `My legs feel a bit wobbly today. Could we just talk for a minute instead?`], used, users.length);
+      }
+      return { reply, tone, trust: nextTrust, distress: false, usage: { inputTokens: 0, outputTokens: 0 }, cost: 0, mode: 'browser' };
+    }
+
+    function localFeedback(payload) {
+      const q = s => { const c = s.replace(/\s+/g, ' ').trim(); return c.length > 90 ? c.slice(0, 87) + '…' : c; };
+      const turns = (payload.history || []).filter(m => m.role === 'user').map(m => m.content.trim()).filter(Boolean);
+      const intro = turns.find(t => /\b(hello|hi|good morning|good afternoon|good evening|my name is|i'm |i am )\b/i.test(t) && !/\b(sorry|not|going to make)\b/i.test(t));
+      const perm = turns.find(t => /\b(may i|could i|would you like|is it okay|is that ok|do you want|do you prefer|up to you|you choose|your choice|whenever you(?:'re| are) ready)\b/i.test(t));
+      const choice = turns.find(t => /\b(flannel|sink|bowl|later|after tea|after lunch|or |choice|choose|prefer)\b/i.test(t));
+      const dig = turns.find(t => /\b(warm|towel|cover|privacy|private|cold|slip|safe|seat|rail|mat|gentle|take your time|no rush|understand|thank you)\b/i.test(t));
+      const forceful = turns.find(t => localClassifyTone(t) === 'forceful');
+      const rushed = turns.find(t => localClassifyTone(t) === 'rushed');
+      const mem = turns.find(t => /\b(remember|my name)\b/i.test(t));
+      const priv = turns.some(t => /\b(towel|cover|privacy|private|door|curtain|robe|modest)\b/i.test(t));
+      const safe = turns.some(t => /\b(slip|mat|rail|seat|chair|stool|steady|safe|fall)\b/i.test(t));
+      return {
+        data: {
+          communication: {
+            well: intro ? `You opened warmly and helped orient Margaret with "${q(intro)}".${mem ? ` You also gently checked recall ("${q(mem)}").` : ''}` : (dig ? `You acknowledged Margaret's comfort or feelings with "${q(dig)}".` : 'No clear example of calm, reassuring communication was found in this short transcript.'),
+            next: forceful ? `Replace directive phrasing like "${q(forceful)}" with short, calm sentences and pause to listen.` : (rushed ? `Slow the pace around phrases like "${q(rushed)}" — acknowledge her fear of being cold or slipping before suggesting next steps.` : 'Try giving one simple idea per sentence and reflecting Margaret’s exact concern back to her (e.g. cold, slipping, or thinking she already washed).')
+          },
+          consent: {
+            well: perm ? `You sought permission or handed control back to Margaret with "${q(perm)}".` : (choice ? `You offered an alternative with "${q(choice)}".` : 'No clear example of asking permission or offering a meaningful choice was found in this transcript.'),
+            next: (forceful || rushed) ? `When Margaret says no, accept it immediately instead of pressing ("${q(forceful || rushed)}"). Ask what would feel manageable later.` : (!choice ? 'Offer two respectful options (such as a warm shower later or a flannel wash at the sink) so she can genuinely choose.' : 'Check in again right before each step (entering the bathroom, adjusting clothes) so consent stays ongoing.')
+          },
+          dignity: {
+            well: dig ? `You protected comfort, safety, or privacy with "${q(dig)}".` : 'No clear example of protecting privacy, warmth, or emotional dignity was found in this transcript.',
+            next: forceful ? `Avoid talking over Margaret's refusal as in "${q(forceful)}". Name the care concern gently and keep her covered and respected.` : (!priv ? 'Explicitly mention privacy (keeping a towel over her shoulders, closing the door) and avoid correcting her memory abruptly if she thinks she already washed.' : (!safe ? 'Reassure her about footing and safety too (e.g. a non-slip mat, shower seat, or handrail) alongside privacy and warmth.' : 'Continue pairing warmth, privacy, and physical safety reassurance — and ask how she would like to proceed at her own pace.'))
+          }
+        },
+        usage: { inputTokens: 0, outputTokens: 0 },
+        cost: 0,
+        mode: 'browser'
+      };
+    }
+
+    function activateBrowserDemo() {
+      useLocalFallback = true;
+      mode = 'demo';
+      const badge = $('modeBadge');
+      badge.textContent = 'Browser Demo Mode';
+      badge.className = 'badge demo';
+      updateMeta();
+    }
+
+    async function postJson(url, body) {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const text = await r.text();
+      let d = null;
+      try { d = text ? JSON.parse(text) : {}; } catch { d = null; }
+      if (!r.ok) {
+        const err = new Error((d && d.error) || `HTTP ${r.status}`);
+        err.isHttp = true;
+        throw err;
+      }
+      if (!d) throw new Error('Unexpected non-JSON response from server.');
+      return d;
+    }
+
+    async function post(url, body) {
+      if (useLocalFallback) {
+        return url === '/turn' ? localTurn(body) : localFeedback(body);
+      }
+      let d;
+      try {
+        d = await postJson(apiBase + url, body);
+      } catch (e) {
+        if (e.isHttp) throw e;
+        // Network error ("Failed to fetch"): try local Node server once if not already tried, else use built-in browser simulator
+        if (apiBase !== 'http://127.0.0.1:3000') {
+          try {
+            d = await postJson('http://127.0.0.1:3000' + url, body);
+            apiBase = 'http://127.0.0.1:3000';
+          } catch (e2) {
+            if (e2.isHttp) throw e2;
+            activateBrowserDemo();
+            d = url === '/turn' ? localTurn(body) : localFeedback(body);
+          }
+        } else {
+          activateBrowserDemo();
+          d = url === '/turn' ? localTurn(body) : localFeedback(body);
+        }
+      }
+      cost += Number(d.cost) || 0;
+      totalInputTokens += Number(d.usage?.inputTokens) || 0;
+      totalOutputTokens += Number(d.usage?.outputTokens) || 0;
+      updateMeta();
+      return d;
+    }
+
+    function stopAudio() {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      $('stopSpeakBtn').hidden = true;
+      $('avatar').classList.remove('speaking');
+    }
+
+    function triggerSafetyPause() {
+      done = true;
+      if (rec) { try { rec.abort(); } catch { } rec = null; $('talk').textContent = 'Speak to Margaret'; $('talk').classList.remove('listening'); }
+      stopAudio();
+      $('controls').hidden = true;
+      $('stop').hidden = false;
+      $('feedback').hidden = true;
+      $('mood').textContent = 'Exercise paused.';
+      setStatus('');
+      $('stop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetSession() {
+      stopAudio();
+      if (rec) { try { rec.abort(); } catch { } rec = null; }
+      history = [];
+      trust = 4;
+      cost = 0;
+      totalInputTokens = 0;
+      totalOutputTokens = 0;
+      busy = false;
+      done = false;
+      lastMargaretReply = '';
+      $('log').innerHTML = '';
+      el('p', 'Press “Speak to Margaret” (or type below) to begin the conversation.', $('log'), 'empty-hint').id = 'emptyHint';
+      $('stop').hidden = true;
+      $('feedback').hidden = true;
+      $('feedback').innerHTML = '';
+      $('controls').hidden = false;
+      $('replayBtn').disabled = true;
+      $('talk').textContent = 'Speak to Margaret';
+      $('talk').classList.remove('listening');
+      $('text').value = '';
+      updateMoodUI(4, null);
+      $('mood').textContent = 'Margaret looks wary. Introduce yourself calmly before mentioning the shower.';
+      updateMeta();
+      setStatus('');
+      lock(false);
+    }
+
+    async function say(text) {
+      text = (text || '').trim();
+      if (!text || busy || done) return;
+      lock(true);
+      setStatus('Margaret is listening…');
+      const studentBubble = addBubble(text, 'student');
+      history.push({ role: 'user', content: text });
+      updateMeta();
+      try {
+        const d = await post('/turn', { history, trust });
+        if (d.distress) {
+          triggerSafetyPause();
+          lock(false);
+          return;
+        }
+        trust = d.trust;
+        lastMargaretReply = d.reply;
+        history.push({
+          role: 'assistant',
+          content: JSON.stringify({ reply: d.reply, tone: d.tone, trust, distress: false })
+        });
+        addBubble(d.reply, 'margaret');
+        $('replayBtn').disabled = false;
+        updateMoodUI(trust, d.tone);
+        setStatus('');
+        speak(d.reply);
+      } catch (e) {
+        history.pop();
+        studentBubble.remove();
+        ensureEmptyHint();
+        updateMeta();
+        $('text').value = text;
+        setStatus('Not sent: ' + e.message + '. Try again.', true);
+      }
+      lock(false);
+    }
+
+    function buildDownloadText(feedbackData) {
+      const lines = [
+        'Practice with Margaret — Session Summary',
+        `Mode: ${mode === 'live' ? 'Live AI (Claude Haiku 5.5)' : 'Offline demo simulator'}`,
+        `Date: ${new Date().toISOString()}`,
+        `Estimated model cost: US$${cost.toFixed(5)} (${totalInputTokens + totalOutputTokens} tokens)`,
+        '',
+        '--- Transcript ---'
+      ];
+      for (const m of history) {
+        if (m.role === 'user') {
+          lines.push(`You: ${m.content}`);
+        } else {
+          try { lines.push(`Margaret: ${JSON.parse(m.content).reply}`); }
+          catch { lines.push(`Margaret: ${m.content}`); }
+        }
+      }
+      lines.push('', '--- Practice Feedback (No Score) ---');
+      for (const k of ['communication', 'consent', 'dignity']) {
+        lines.push(`${k[0].toUpperCase() + k.slice(1)}`);
+        lines.push(`  Went well: ${feedbackData[k].well}`);
+        lines.push(`  Try next:  ${feedbackData[k].next}`);
+      }
+      lines.push('', 'Note: AI-generated / simulated practice feedback. Discuss with your trainer. Do not store real resident or student data.');
+      return lines.join('\n');
+    }
+
+    function downloadSummary(feedbackData) {
+      const blob = new Blob([buildDownloadText(feedbackData)], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'margaret-practice-summary.txt';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    // Form submit
+    $('f').onsubmit = e => {
+      e.preventDefault();
+      const t = $('text').value;
+      $('text').value = '';
+      say(t);
+    };
+
+    // Audio controls
+    $('testVoiceBtn').onclick = () => {
+      if (muted) {
+        muted = false;
+        $('muteBtn').textContent = 'Voice: On';
+        $('muteBtn').setAttribute('aria-pressed', 'false');
+      }
+      speak("Hello dear, I'm Margaret. Please don't rush me, the bathroom feels awfully cold.");
+    };
+    $('replayBtn').onclick = () => speak(lastMargaretReply);
+    $('stopSpeakBtn').onclick = stopAudio;
+    $('muteBtn').onclick = () => {
+      muted = !muted;
+      $('muteBtn').textContent = muted ? 'Voice: Off' : 'Voice: On';
+      $('muteBtn').setAttribute('aria-pressed', String(muted));
+      if (muted) stopAudio();
+    };
+    $('restartFromStop').onclick = resetSession;
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        stopAudio();
+        if (rec) { try { rec.stop(); } catch { } }
+      }
+    });
+
+    // Sample demo chips
+    document.querySelectorAll('.sample-chips button').forEach(btn => {
+      btn.onclick = () => say(btn.dataset.say);
+    });
+
+    // Speech recognition setup
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (navigator.language) {
+      const langOptions = [...$('recLang').options].map(o => o.value.toLowerCase());
+      const exact = langOptions.find(v => v === navigator.language.toLowerCase());
+      const prefix = langOptions.find(v => v.slice(0, 2) === navigator.language.toLowerCase().slice(0, 2));
+      if (exact) $('recLang').value = [...$('recLang').options].find(o => o.value.toLowerCase() === exact).value;
+      else if (prefix) $('recLang').value = [...$('recLang').options].find(o => o.value.toLowerCase() === prefix).value;
+    }
+
+    if (!SR) {
+      $('talk').hidden = true;
+      setStatus('Voice input needs Chrome or Edge. Margaret can still speak aloud, and you can type below.');
+    } else {
+      $('talk').onclick = () => {
+        if (rec) { rec.stop(); return; }
+        stopAudio();
+        let heard = '';
+        let hadError = false;
+        rec = new SR();
+        rec.lang = $('recLang').value;
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onresult = e => {
+          heard = [...e.results].map(r => r[0].transcript).join(' ').trim();
+          setStatus('Heard: ' + heard);
+        };
+        rec.onerror = e => {
+          hadError = true;
+          setStatus('Microphone problem (' + e.error + '). Check permissions or type below.', true);
+        };
+        rec.onend = () => {
+          rec = null;
+          $('talk').textContent = 'Speak to Margaret';
+          $('talk').classList.remove('listening');
+          if (done) return;
+          if (heard) {
+            say(heard);
+          } else if (!hadError) {
+            setStatus('No speech detected. Try speaking closer to the mic, or type below.');
+          }
+        };
+        try {
+          rec.start();
+          $('talk').textContent = 'Finished speaking (click to send)';
+          $('talk').classList.add('listening');
+          setStatus('Listening… speak naturally, then click “Finished speaking”.');
+        } catch (e) {
+          rec = null;
+          setStatus('Could not start microphone: ' + e.message, true);
+        }
+      };
+    }
+
+    // End and get feedback
+    $('end').onclick = async () => {
+      if (rec) { setStatus('Click “Finished speaking” first.'); return; }
+      if (!history.some(m => m.role === 'user')) { setStatus('Say something to Margaret first.'); return; }
+      lock(true);
+      stopAudio();
+      setStatus('Writing your practice feedback…');
+      try {
+        const { data } = await post('/feedback', { history });
+        done = true;
+        $('controls').hidden = true;
+        const f = $('feedback');
+        f.innerHTML = '';
+        f.hidden = false;
+        el('h2', 'Your practice feedback', f);
+        el('p', 'Specific reflections from this conversation — no numeric score.', f, 'subtitle');
+
+        const grid = el('div', null, f, 'fb-grid');
+        for (const k of ['communication', 'consent', 'dignity']) {
+          const box = el('div', null, grid, 'fb-item');
+          el('h3', k[0].toUpperCase() + k.slice(1), box);
+          const pWell = el('p', null, box);
+          el('strong', 'Went well: ', pWell);
+          el('span', data[k].well, pWell);
+          const pNext = el('p', null, box);
+          el('strong', 'Try next: ', pNext);
+          el('span', data[k].next, pNext);
+        }
+
+        const actions = el('div', null, f, 'row no-print');
+        const dlBtn = el('button', 'Download summary (.txt)', actions, 'secondary');
+        dlBtn.type = 'button';
+        dlBtn.onclick = () => downloadSummary(data);
+        const printBtn = el('button', 'Print / Save PDF', actions, 'secondary');
+        printBtn.type = 'button';
+        printBtn.onclick = () => window.print();
+        const restartBtn = el('button', 'Start a new session', actions);
+        restartBtn.type = 'button';
+        restartBtn.onclick = resetSession;
+
+        const note = mode === 'live'
+          ? `AI-generated practice feedback (${totalInputTokens + totalOutputTokens} tokens, est. US$${cost.toFixed(5)}). Discuss it with your trainer.`
+          : 'Offline demo feedback generated by local rules (US$0.0000). Set ANTHROPIC_API_KEY for live Claude Haiku 5.5 responses. Discuss practice with your trainer.';
+        el('p', note, f, 'fb-meta');
+
+        setStatus('');
+        f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        setStatus('Feedback failed: ' + e.message + '. Try again.', true);
+      }
+      lock(false);
+    };
+
+    // Warm up voices list in Chromium
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    // Discover backend server (relative origin first, then http://127.0.0.1:3000, else seamless browser demo)
+    function applyStatus(s, base) {
+      apiBase = base;
+      useLocalFallback = false;
+      mode = s.mode || 'demo';
+      const badge = $('modeBadge');
+      if (mode === 'live') {
+        badge.textContent = 'Live AI · ' + s.model;
+        badge.className = 'badge';
+      } else {
+        badge.textContent = 'Offline Demo Mode';
+        badge.className = 'badge demo';
+      }
+      if (s.trainerName) $('trainerName').textContent = s.trainerName;
+      if (s.trainerContact) $('trainerContact').textContent = s.trainerContact;
+      if (s.emergencyNumber) $('emergencyNumber').textContent = s.emergencyNumber;
+      if (s.supportLine) $('supportLine').textContent = s.supportLine;
+      updateMeta();
+    }
+
+    async function connectBackend() {
+      const candidates = location.protocol === 'file:'
+        ? ['http://127.0.0.1:3000']
+        : (location.origin === 'http://127.0.0.1:3000' || location.origin === 'http://localhost:3000'
+          ? ['']
+          : ['', 'http://127.0.0.1:3000']);
+      for (const base of candidates) {
+        try {
+          const r = await fetch(base + '/status', { cache: 'no-store' });
+          if (!r.ok) continue;
+          const s = await r.json();
+          if (s && s.mode) { applyStatus(s, base); return; }
+        } catch { }
+      }
+      activateBrowserDemo();
+    }
+    connectBackend();
+  </script>
+</body>
+
+</html>

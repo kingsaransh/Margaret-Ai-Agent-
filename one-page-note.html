@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice with Margaret — One-Page Design Note</title>
+<style>
+  :root { --ink:#1d272b; --muted:#4f5e63; --accent:#2c5e63; --line:#d6d2c9; --soft:#f6f4ef; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eceae4; color:var(--ink); font:9.3pt/1.38 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  article {
+    max-width: 210mm; min-height: 270mm; margin: 16px auto; background:#fff;
+    padding: 13mm 15mm; box-shadow: 0 3px 18px rgba(0,0,0,0.08);
+  }
+  header { border-bottom: 2px solid var(--accent); padding-bottom: 7px; margin-bottom: 9px; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+  h1 { margin:0; font:600 16.5pt/1.15 Georgia, serif; color:var(--ink); }
+  .sub { margin:2px 0 0; color:var(--muted); font-size:8.6pt; }
+  .tag { font-size:7.6pt; color:var(--accent); font-weight:600; background:#e7f0f0; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  h2 { font:600 10.4pt/1.2 Georgia, serif; color:var(--accent); margin:9px 0 4px; border-bottom:1px solid var(--line); padding-bottom:2px; }
+  ul, ol { margin:3px 0 4px; padding-left:17px; }
+  li { margin:2.5px 0; }
+  table { width:100%; border-collapse:collapse; margin:5px 0 4px; font-size:8.7pt; }
+  th, td { border:1px solid var(--line); padding:3.5px 8px; text-align:left; }
+  th { background:var(--soft); font-weight:600; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .callout { background:var(--soft); border-left:3px solid var(--accent); padding:5px 9px; font-size:8.4pt; margin:5px 0 0; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .print-btn { position:fixed; bottom:18px; right:18px; padding:10px 16px; background:var(--accent); color:#fff; border:none; border-radius:8px; font:600 13px system-ui,sans-serif; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,0.2); }
+  @media print {
+    @page { size: A4 portrait; margin: 9mm 10mm; }
+    body { background:#fff; }
+    article { margin:0; padding:2mm 4mm; box-shadow:none; min-height:auto; max-width:none; }
+    .print-btn { display:none; }
+  }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+<article>
+  <header>
+    <div>
+      <h1>Practice with Margaret — Design Note</h1>
+      <p class="sub">Fictional voice-based care communication prototype (82-year-old resident with mild memory loss). No real student or resident data.</p>
+    </div>
+    <span class="tag">One-Page Summary</span>
+  </header>
+
+  <section>
+    <h2>1. Design Choices</h2>
+    <ul>
+      <li><strong>Zero-dependency, privacy-by-design stack:</strong> Single Node.js server (<code>server.js</code>) + static UI (<code>index.html</code>). No database, login, cookies, or server-side logging; transcripts live only in browser memory with optional local <code>.txt</code> download.</li>
+      <li><strong>Browser voice loop with fallback:</strong> Web Speech API (<code>SpeechRecognition</code>, selectable <code>en-GB/IN/US/AU</code>) for input and <code>speechSynthesis</code> with a voice picker, test/replay/mute, and trust-adjusted pace (<code>0.86×</code> calm vs. <code>1.0×</code> wary). Typing always works.</li>
+      <li><strong>Memory &amp; asymmetric trust model:</strong> Full history is sent each turn so Margaret recalls names, promises (warming the room, towel privacy), and choices. Comfort/trust (<code>0–10</code>, starting at <code>4</code>) is server-clamped to <strong>+1 max / −3 max per turn</strong> so one kind line cannot erase a forceful turn; agreement requires trust <code>7+</code>.</li>
+      <li><strong>Dual-layer student distress pause:</strong> A model-independent English regex backstop (<code>DISTRESS</code>) checks every turn before calling the LLM; separately, the model checks whether the <em>real student</em> (not Margaret) is distressed. Either immediately halts audio/mic, hides controls, and shows <code>.env</code>-configurable trainer details plus support lines (default: <code>112</code> / India <code>Tele-MANAS 14416</code>).</li>
+      <li><strong>Non-scored feedback &amp; resilient fallback:</strong> Ends with verbatim-quoted feedback on <strong>Communication</strong>, <strong>Consent</strong>, and <strong>Dignity</strong> (no numeric score). Uses Claude Haiku 5.5 (<code>effort: "low"</code>) with <code>ANTHROPIC_API_KEY</code>, falls back to server demo mode with no key, or in-browser demo mode if opened directly via <code>file://</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Limitations &amp; 3. Cost per Session</h2>
+    <div class="cols">
+      <div>
+        <strong style="font-size:9pt;color:var(--ink)">Limitations</strong>
+        <ul>
+          <li><strong>Text-only perception:</strong> Cannot assess vocal tone, loudness, pauses, or body language; sarcastic polite words look patient in transcripts.</li>
+          <li><strong>Browser STT/TTS variance:</strong> Chrome/Edge speech recognition routes audio to vendor servers, varies by accent, and introduces transcript errors; TTS sounds somewhat robotic.</li>
+          <li><strong>English-only regex backstop:</strong> Indirect distress phrasing or other languages rely solely on the LLM, risking false negatives/positives.</li>
+          <li><strong>Single fictional archetype:</strong> Does not yet capture sensory loss, cultural preferences, hearing impairment, or non-verbal cues.</li>
+          <li><strong>Formative tool only:</strong> Not clinically validated, not hardened against adversarial prompting, and not a substitute for trainer-led role-play.</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="font-size:9pt;color:var(--ink)">Cost per Session (Claude Haiku 5.5, ≤ 100K tokens)</strong>
+        <p style="margin:2px 0 3px;font-size:8.2pt;color:var(--muted)">Rates: <strong>$0.10 / 1M in</strong>, <strong>$0.50 / 1M out</strong> (<code>effort: "low"</code>). Assumes ~220-token prompt, ~20 in + ~55 out per turn, plus 1 feedback call.</p>
+        <table>
+          <thead>
+            <tr><th>Session</th><th class="num">In tok</th><th class="num">Out tok</th><th class="num">Cost</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>8 turns + fb</td><td class="num">~4,580</td><td class="num">~620</td><td class="num"><strong>$0.0008</strong></td></tr>
+            <tr><td>12 turns + fb</td><td class="num">~8,615</td><td class="num">~860</td><td class="num"><strong>$0.0013</strong></td></tr>
+            <tr><td>20 turns + fb</td><td class="num">~20,285</td><td class="num">~1,320</td><td class="num"><strong>$0.0027</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>Key insight:</strong> LLM inference is <strong>~$0.0013 per 12-turn session</strong> (~$13/mo for 10,000 sessions). Paid cloud STT + neural TTS (~$0.08–$0.16 per 5-min session) would dominate future unit cost. Demo mode costs <strong>$0.00</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Next Steps</h2>
+    <ol>
+      <li><strong>Co-design &amp; safeguarding review:</strong> Validate scripts, refusal boundaries, regional escalation lines, and feedback rubric with care trainers and people with lived experience.</li>
+      <li><strong>Safety red-teaming &amp; languages:</strong> Test indirect distress cues, code-switching, and non-English languages before student pilots.</li>
+      <li><strong>Acoustic prosody &amp; neural TTS:</strong> Add low-latency voice synthesis and rate/interruption cues so coaching covers pacing and warmth, not just wording.</li>
+      <li><strong>Scenario library &amp; governance:</strong> Add diverse fictional residents, optional consent-gated trainer review, cloud speech DPAs, and a controlled pilot measuring real care-skill transfer.</li>
+    </ol>
+  </section>
+</article>
+</body>
+</html>

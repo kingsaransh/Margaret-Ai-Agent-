@@ -1,0 +1,15 @@
+{
+  "name": "practice-with-margaret",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency voice-based care communication prototype where a student speaks with Margaret, a fictional 82-year-old resident with mild memory loss.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node -e \"process.env.DEMO_MODE='1'; require('./server.js').server.listen(Number(process.env.PORT)||3000, process.env.HOST||'127.0.0.1', () => console.log('Demo running at http://localhost:' + (process.env.PORT||3000)))\"",
+    "test": "node --test test/smoke.test.js"
+  }
+}
